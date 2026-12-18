@@ -1,0 +1,717 @@
+<Window x:Class="Ultimate2CStudio.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Ultimate2C Studio — 8BitDo Control Center"
+        Height="820" Width="1280" MinHeight="700" MinWidth="1050"
+        Background="{StaticResource BgBrush}"
+        WindowStartupLocation="CenterScreen"
+        Closing="Window_Closing">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="228"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- SIDEBAR -->
+        <Border Grid.Column="0" Background="{StaticResource SidebarBrush}" BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="0,0,1,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Brand -->
+                <StackPanel Grid.Row="0" Margin="18,20,18,16">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="34" Height="34" CornerRadius="9" Background="{StaticResource AccentBrush}" Margin="0,0,10,0">
+                            <TextBlock Text="2C" FontWeight="Bold" FontSize="15" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Ultimate2C Studio" FontSize="15" FontWeight="Bold"/>
+                            <TextBlock Text="8BitDo Command Suite" FontSize="11" Foreground="{StaticResource TextSecondary}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Nav Links -->
+                <StackPanel Grid.Row="1" Margin="4,6">
+                    <TextBlock Text="WORKSPACE" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMuted}" Margin="18,6,0,4"/>
+                    <RadioButton x:Name="NavDashboard" Style="{StaticResource NavButton}" Content="🎮   Dashboard &amp; Live" IsChecked="True" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="NavRemapper" Style="{StaticResource NavButton}" Content="⚡   Button Remapper" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="NavSticks" Style="{StaticResource NavButton}" Content="🎯   Sticks &amp; Curves" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="NavMacros" Style="{StaticResource NavButton}" Content="🎬   Macro Studio" Checked="Nav_Checked"/>
+
+                    <TextBlock Text="DIAGNOSTICS" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMuted}" Margin="18,16,0,4"/>
+                    <RadioButton x:Name="NavTelemetry" Style="{StaticResource NavButton}" Content="📈   Telemetry &amp; Rumble" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="NavHid" Style="{StaticResource NavButton}" Content="🔌   HID &amp; Packet Lab" Checked="Nav_Checked"/>
+
+                    <TextBlock Text="SYSTEM" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMuted}" Margin="18,16,0,4"/>
+                    <RadioButton x:Name="NavProfiles" Style="{StaticResource NavButton}" Content="🗂   Profiles &amp; Settings" Checked="Nav_Checked"/>
+                </StackPanel>
+
+                <!-- Sidebar Footer Status -->
+                <Border Grid.Row="2" Margin="12" Padding="12" Background="#141A26" BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="1" CornerRadius="9">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <Ellipse x:Name="DotController" Width="9" Height="9" Fill="{StaticResource DangerBrush}" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                            <TextBlock x:Name="TxtSidebarCtrlStatus" Text="Controller Offline" FontSize="12" FontWeight="SemiBold"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <Ellipse x:Name="DotDongle" Width="9" Height="9" Fill="{StaticResource TextMuted}" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                            <TextBlock x:Name="TxtSidebarDongleStatus" Text="Dongle: Scanning..." FontSize="11" Foreground="{StaticResource TextSecondary}"/>
+                        </StackPanel>
+                        <Button x:Name="BtnMasterEngine" Style="{StaticResource PrimaryBtn}" Content="Engine: OFF" Click="BtnMasterEngine_Click" Height="34" Padding="8,4"/>
+                        <TextBlock Text="Panic Stop: F12" FontSize="10" Foreground="{StaticResource TextMuted}" HorizontalAlignment="Center" Margin="0,5,0,0"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- MAIN CONTENT -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="60"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Top Header Bar -->
+            <Border Grid.Row="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="0,0,0,1" Padding="24,0">
+                <Grid>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock x:Name="TxtPageTitle" Text="Dashboard &amp; Live Controller" FontSize="18" FontWeight="Bold" VerticalAlignment="Center"/>
+                        <Border Margin="14,0,0,0" Padding="9,3" CornerRadius="12" Background="#1D2638" BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="1" VerticalAlignment="Center">
+                            <TextBlock x:Name="TxtHeaderHz" Text="0 Hz" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource MintBrush}"/>
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <TextBlock Text="Active Profile:" FontSize="12" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <ComboBox x:Name="CmbActiveProfile" Width="210" SelectionChanged="CmbActiveProfile_SelectionChanged"/>
+                        <Button Style="{StaticResource SecondaryBtn}" Content="Save" Margin="8,0,0,0" Click="BtnSaveAll_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- PAGES CONTAINER -->
+            <Grid Grid.Row="1" Margin="20">
+
+                <!-- 1. DASHBOARD -->
+                <ScrollViewer x:Name="PageDashboard" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <!-- KPI Row -->
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="EFFECTIVE PACKET RATE" FontSize="10.5" Foreground="{StaticResource TextSecondary}" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="KpiPacketHz" Text="0.0 Hz" FontSize="24" FontWeight="Bold" Foreground="{StaticResource MintBrush}" Margin="0,4,0,0"/>
+                                    <TextBlock x:Name="KpiPollHz" Text="Polling loop: 0 Hz" FontSize="11" Foreground="{StaticResource TextMuted}"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="LAST INPUT INTERVAL" FontSize="10.5" Foreground="{StaticResource TextSecondary}" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="KpiLatencyMs" Text="— ms" FontSize="24" FontWeight="Bold" Foreground="{StaticResource BlueBrush}" Margin="0,4,0,0"/>
+                                    <TextBlock x:Name="KpiAvgMs" Text="Avg: — ms" FontSize="11" Foreground="{StaticResource TextMuted}"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="4" Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="POWER / BATTERY" FontSize="10.5" Foreground="{StaticResource TextSecondary}" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="KpiBattery" Text="Wired" FontSize="24" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" Margin="0,4,0,0"/>
+                                    <TextBlock x:Name="KpiBatterySub" Text="USB XInput Slot 0" FontSize="11" Foreground="{StaticResource TextMuted}"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="6" Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="ACTIVE REMAPS" FontSize="10.5" Foreground="{StaticResource TextSecondary}" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="KpiRemaps" Text="0" FontSize="24" FontWeight="Bold" Margin="0,4,0,0"/>
+                                    <TextBlock x:Name="KpiEngineState" Text="Pass-Through Mode" FontSize="11" Foreground="{StaticResource TextMuted}"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <!-- Interactive Controller Visualizer -->
+                        <Border Style="{StaticResource CardStyle}" Margin="0,0,0,14">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="350"/>
+                                </Grid.RowDefinitions>
+                                <Grid Grid.Row="0" Margin="0,0,0,8">
+                                    <TextBlock Text="LIVE 8BITDO ULTIMATE 2C VISUALIZER" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextSecondary}"/>
+                                    <TextBlock x:Name="TxtRawButtonsHex" Text="Buttons: 0x0000 | Packet: 0" FontSize="11.5" Foreground="{StaticResource TextMuted}" HorizontalAlignment="Right" FontFamily="Consolas"/>
+                                </Grid>
+
+                                <Canvas Grid.Row="1" x:Name="ControllerCanvas" Width="820" Height="340" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <!-- Triggers (LT / RT) -->
+                                    <Border Canvas.Left="165" Canvas.Top="14" Width="110" Height="22" Background="#0F141F" BorderBrush="#2A3650" BorderThickness="1.5" CornerRadius="6">
+                                        <Grid>
+                                            <Rectangle x:Name="VisLTBar" Fill="{StaticResource AccentBrush}" HorizontalAlignment="Left" Width="0" RadiusX="4" RadiusY="4"/>
+                                            <TextBlock x:Name="VisLTTxt" Text="LT 0%" FontSize="10.5" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </Border>
+                                    <Border Canvas.Left="545" Canvas.Top="14" Width="110" Height="22" Background="#0F141F" BorderBrush="#2A3650" BorderThickness="1.5" CornerRadius="6">
+                                        <Grid>
+                                            <Rectangle x:Name="VisRTBar" Fill="{StaticResource AccentBrush}" HorizontalAlignment="Left" Width="0" RadiusX="4" RadiusY="4"/>
+                                            <TextBlock x:Name="VisRTTxt" Text="RT 0%" FontSize="10.5" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </Border>
+
+                                    <!-- Bumpers (LB / RB) -->
+                                    <Border x:Name="VisLB" Canvas.Left="150" Canvas.Top="44" Width="138" Height="26" Background="#1E273B" BorderBrush="#334361" BorderThickness="1.5" CornerRadius="10">
+                                        <TextBlock Text="LB" FontWeight="Bold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <Border x:Name="VisRB" Canvas.Left="532" Canvas.Top="44" Width="138" Height="26" Background="#1E273B" BorderBrush="#334361" BorderThickness="1.5" CornerRadius="10">
+                                        <TextBlock Text="RB" FontWeight="Bold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+
+                                    <!-- Controller Body Silhouette -->
+                                    <Path Data="M 180,74 C 135,74 100,115 76,220 C 56,308 110,330 158,288 C 194,256 232,238 278,238 L 542,238 C 588,238 626,256 662,288 C 710,330 764,308 744,220 C 720,115 685,74 640,74 L 510,74 L 310,74 Z"
+                                          Fill="#141B29" Stroke="#334361" StrokeThickness="2.2"/>
+
+                                    <!-- Center Bar & Buttons -->
+                                    <Border x:Name="VisBack" Canvas.Left="326" Canvas.Top="120" Width="38" Height="22" Background="#1F293D" BorderBrush="#394B6B" BorderThickness="1.5" CornerRadius="11">
+                                        <TextBlock Text="VIEW" FontSize="8.5" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <Border x:Name="VisGuide" Canvas.Left="384" Canvas.Top="102" Width="52" Height="52" Background="#1F293D" BorderBrush="{StaticResource AccentBrush}" BorderThickness="2" CornerRadius="26">
+                                        <TextBlock Text="8B" FontSize="14" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <Border x:Name="VisStart" Canvas.Left="456" Canvas.Top="120" Width="38" Height="22" Background="#1F293D" BorderBrush="#394B6B" BorderThickness="1.5" CornerRadius="11">
+                                        <TextBlock Text="MENU" FontSize="8.5" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <Border Canvas.Left="372" Canvas.Top="178" Width="76" Height="20" Background="#0F141F" CornerRadius="10" BorderBrush="#2A3650" BorderThickness="1">
+                                        <TextBlock Text="ULTIMATE 2C" FontSize="8.5" FontWeight="Bold" Foreground="{StaticResource TextMuted}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+
+                                    <!-- Left Thumbstick -->
+                                    <Ellipse x:Name="VisLSRing" Canvas.Left="174" Canvas.Top="108" Width="88" Height="88" Fill="#0E131D" Stroke="#334361" StrokeThickness="2"/>
+                                    <Ellipse x:Name="VisLSKnob" Canvas.Left="196" Canvas.Top="130" Width="44" Height="44" Fill="#27344E" Stroke="#5C85FF" StrokeThickness="2.2"/>
+                                    <TextBlock x:Name="VisLSTxt" Canvas.Left="170" Canvas.Top="202" Width="96" Text="LS  0.00, 0.00" FontSize="10" TextAlignment="Center" Foreground="{StaticResource TextSecondary}" FontFamily="Consolas"/>
+
+                                    <!-- Right Thumbstick -->
+                                    <Ellipse x:Name="VisRSRing" Canvas.Left="462" Canvas.Top="162" Width="88" Height="88" Fill="#0E131D" Stroke="#334361" StrokeThickness="2"/>
+                                    <Ellipse x:Name="VisRSKnob" Canvas.Left="484" Canvas.Top="184" Width="44" Height="44" Fill="#27344E" Stroke="#5C85FF" StrokeThickness="2.2"/>
+                                    <TextBlock x:Name="VisRSTxt" Canvas.Left="458" Canvas.Top="256" Width="96" Text="RS  0.00, 0.00" FontSize="10" TextAlignment="Center" Foreground="{StaticResource TextSecondary}" FontFamily="Consolas"/>
+
+                                    <!-- D-Pad -->
+                                    <Border x:Name="VisDUp" Canvas.Left="284" Canvas.Top="162" Width="30" Height="30" Background="#1E273B" BorderBrush="#394B6B" BorderThickness="1.5" CornerRadius="5">
+                                        <TextBlock Text="▲" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <Border x:Name="VisDDown" Canvas.Left="284" Canvas.Top="222" Width="30" Height="30" Background="#1E273B" BorderBrush="#394B6B" BorderThickness="1.5" CornerRadius="5">
+                                        <TextBlock Text="▼" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <Border x:Name="VisDLeft" Canvas.Left="254" Canvas.Top="192" Width="30" Height="30" Background="#1E273B" BorderBrush="#394B6B" BorderThickness="1.5" CornerRadius="5">
+                                        <TextBlock Text="◀" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <Border x:Name="VisDRight" Canvas.Left="314" Canvas.Top="192" Width="30" Height="30" Background="#1E273B" BorderBrush="#394B6B" BorderThickness="1.5" CornerRadius="5">
+                                        <TextBlock Text="▶" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <Border Canvas.Left="284" Canvas.Top="192" Width="30" Height="30" Background="#1E273B" CornerRadius="2"/>
+
+                                    <!-- Face Buttons (A, B, X, Y) -->
+                                    <Border x:Name="VisY" Canvas.Left="588" Canvas.Top="100" Width="40" Height="40" Background="#1E273B" BorderBrush="#F5B700" BorderThickness="2" CornerRadius="20">
+                                        <TextBlock Text="Y" FontSize="15" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <Border x:Name="VisX" Canvas.Left="546" Canvas.Top="138" Width="40" Height="40" Background="#1E273B" BorderBrush="#3A86FF" BorderThickness="2" CornerRadius="20">
+                                        <TextBlock Text="X" FontSize="15" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <Border x:Name="VisB" Canvas.Left="630" Canvas.Top="138" Width="40" Height="40" Background="#1E273B" BorderBrush="#FF4D6A" BorderThickness="2" CornerRadius="20">
+                                        <TextBlock Text="B" FontSize="15" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <Border x:Name="VisA" Canvas.Left="588" Canvas.Top="176" Width="40" Height="40" Background="#1E273B" BorderBrush="#00D4AA" BorderThickness="2" CornerRadius="20">
+                                        <TextBlock Text="A" FontSize="15" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+
+                                    <!-- Extra Bumper Info Note -->
+                                    <Border Canvas.Left="290" Canvas.Top="278" Width="240" Height="28" Background="#101520" CornerRadius="8" BorderBrush="#263148" BorderThickness="1">
+                                        <TextBlock Text="L4 / R4: hardware-mapped on controller" FontSize="10.5" Foreground="{StaticResource TextMuted}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                </Canvas>
+                            </Grid>
+                        </Border>
+
+                        <!-- Hardware Summary Cards -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="WIRED CONTROLLER (USB)" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextSecondary}"/>
+                                    <TextBlock x:Name="TxtCardCtrlName" Text="Scanning..." FontSize="15" FontWeight="Bold" Margin="0,5,0,2"/>
+                                    <TextBlock x:Name="TxtCardCtrlMeta" Text="VID:2DC8 PID:310A" FontSize="12" Foreground="{StaticResource TextMuted}" FontFamily="Consolas"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="2.4GHZ WIRELESS RECEIVER" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextSecondary}"/>
+                                    <TextBlock x:Name="TxtCardDongleName" Text="Scanning..." FontSize="15" FontWeight="Bold" Margin="0,5,0,2"/>
+                                    <TextBlock x:Name="TxtCardDongleMeta" Text="VID:2DC8 PID:301C" FontSize="12" Foreground="{StaticResource TextMuted}" FontFamily="Consolas"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- 2. REMAPPER -->
+                <Grid x:Name="PageRemapper" Visibility="Collapsed">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.25*"/>
+                        <ColumnDefinition Width="14"/>
+                        <ColumnDefinition Width="0.95*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0" Margin="0,0,0,10">
+                                <TextBlock Text="CONTROLLER INPUT MAPPINGS" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center"/>
+                                <Button Style="{StaticResource SecondaryBtn}" Content="Clear All Mappings" HorizontalAlignment="Right" Click="BtnClearAllMappings_Click"/>
+                            </Grid>
+                            <DataGrid Grid.Row="1" x:Name="GridMappings" SelectionChanged="GridMappings_SelectionChanged">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Controller Input" Binding="{Binding InputName}" Width="145"/>
+                                    <DataGridTextColumn Header="Action" Binding="{Binding ActionSummary}" Width="*"/>
+                                    <DataGridTextColumn Header="Behavior" Binding="{Binding BehaviorText}" Width="110"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel>
+                                <TextBlock Text="EDIT SELECTED BINDING" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextSecondary}"/>
+                                <TextBlock x:Name="TxtSelectedInput" Text="Select an input from the list" FontSize="18" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" Margin="0,4,0,14"/>
+
+                                <TextBlock Text="Action Type" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
+                                <ComboBox x:Name="CmbActionKind" SelectionChanged="CmbActionKind_SelectionChanged" Margin="0,0,0,12">
+                                    <ComboBoxItem Content="None (Pass-Through)" Tag="None"/>
+                                    <ComboBoxItem Content="Keyboard Key" Tag="Key"/>
+                                    <ComboBoxItem Content="Mouse Button" Tag="MouseButton"/>
+                                    <ComboBoxItem Content="Mouse Wheel" Tag="MouseWheel"/>
+                                    <ComboBoxItem Content="Media Key" Tag="MediaKey"/>
+                                    <ComboBoxItem Content="Macro Sequence" Tag="Macro"/>
+                                </ComboBox>
+
+                                <TextBlock Text="Target Output" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
+                                <ComboBox x:Name="CmbActionTarget" Margin="0,0,0,12"/>
+
+                                <StackPanel x:Name="PanelModifiers" Margin="0,0,0,12">
+                                    <TextBlock Text="Key Modifiers (Optional)" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,6"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <CheckBox x:Name="ChkModCtrl" Content="Ctrl" Margin="0,0,14,0"/>
+                                        <CheckBox x:Name="ChkModShift" Content="Shift" Margin="0,0,14,0"/>
+                                        <CheckBox x:Name="ChkModAlt" Content="Alt"/>
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <TextBlock Text="Trigger Behavior" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
+                                <ComboBox x:Name="CmbBehavior" SelectionChanged="CmbBehavior_SelectionChanged" Margin="0,0,0,12">
+                                    <ComboBoxItem Content="Hold (Normal)" Tag="Hold"/>
+                                    <ComboBoxItem Content="Toggle On/Off" Tag="Toggle"/>
+                                    <ComboBoxItem Content="Turbo (Rapid-Fire)" Tag="Turbo"/>
+                                </ComboBox>
+
+                                <StackPanel x:Name="PanelTurbo" Visibility="Collapsed" Margin="0,0,0,14">
+                                    <Grid Margin="0,0,0,4">
+                                        <TextBlock Text="Turbo Speed (CPS)" FontSize="12" Foreground="{StaticResource TextSecondary}"/>
+                                        <TextBlock x:Name="TxtTurboRate" Text="12 Hz" FontSize="12" FontWeight="Bold" Foreground="{StaticResource MintBrush}" HorizontalAlignment="Right"/>
+                                    </Grid>
+                                    <Slider x:Name="SliderTurboRate" Minimum="2" Maximum="30" Value="12" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="SliderTurboRate_ValueChanged"/>
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                    <Button Style="{StaticResource PrimaryBtn}" Content="Apply Binding" Width="135" Click="BtnApplyBinding_Click"/>
+                                    <Button Style="{StaticResource SecondaryBtn}" Content="Clear" Width="80" Margin="8,0,0,0" Click="BtnClearBinding_Click"/>
+                                </StackPanel>
+
+                                <Border Background="#111722" BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,20,0,0">
+                                    <StackPanel>
+                                        <TextBlock Text="💡 TIP: Hardware Remaps + Software Engine" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource MintBrush}" Margin="0,0,0,4"/>
+                                        <TextBlock Text="Click 'Engine: OFF' in the bottom-left sidebar to activate real-time SendInput remapping. Press F12 anytime for an instant panic stop." FontSize="11.5" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+                </Grid>
+
+                <!-- 3. STICKS & CURVES -->
+                <ScrollViewer x:Name="PageSticks" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="0.9*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Left Stick Visualizer -->
+                            <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <TextBlock Text="LEFT STICK &amp; CIRCULARITY" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextSecondary}" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                                    <Canvas x:Name="CanvasLeftStick" Width="240" Height="240" Background="#0D121B"/>
+                                    <TextBlock x:Name="TxtLSCirc" Text="Circularity Err: — % | Raw: 0.00, 0.00" FontSize="11.5" Foreground="{StaticResource MintBrush}" HorizontalAlignment="Center" Margin="0,8,0,0" FontFamily="Consolas"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Right Stick Visualizer -->
+                            <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <TextBlock Text="RIGHT STICK &amp; CIRCULARITY" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextSecondary}" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                                    <Canvas x:Name="CanvasRightStick" Width="240" Height="240" Background="#0D121B"/>
+                                    <TextBlock x:Name="TxtRSCirc" Text="Circularity Err: — % | Raw: 0.00, 0.00" FontSize="11.5" Foreground="{StaticResource MintBrush}" HorizontalAlignment="Center" Margin="0,8,0,0" FontFamily="Consolas"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Curve & Diagnostics -->
+                            <Border Grid.Column="4" Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="RESPONSE CURVE PREVIEW" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,8"/>
+                                    <Canvas x:Name="CanvasCurve" Width="220" Height="160" Background="#0D121B" HorizontalAlignment="Center"/>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,12,0,0">
+                                        <Button Style="{StaticResource SecondaryBtn}" Content="Reset Circularity" Click="BtnResetCirc_Click"/>
+                                        <Button x:Name="BtnDriftTest" Style="{StaticResource PrimaryBtn}" Content="Drift Test" Margin="8,0,0,0" Click="BtnDriftTest_Click"/>
+                                    </StackPanel>
+                                    <TextBlock x:Name="TxtDriftResult" Text="Drift: Press 'Drift Test' with sticks centered." FontSize="11" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <!-- Stick Config Controls -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- LS Controls -->
+                            <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="LEFT STICK CONFIGURATION" FontSize="12" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" Margin="0,0,0,10"/>
+                                    <TextBlock Text="Output Mode" FontSize="11.5" Foreground="{StaticResource TextSecondary}"/>
+                                    <ComboBox x:Name="CmbLSMode" Margin="0,3,0,10" SelectionChanged="StickConfig_Changed"/>
+                                    <TextBlock Text="Response Curve" FontSize="11.5" Foreground="{StaticResource TextSecondary}"/>
+                                    <ComboBox x:Name="CmbLSCurve" Margin="0,3,0,10" SelectionChanged="StickConfig_Changed"/>
+                                    <Grid><TextBlock Text="Inner Deadzone" FontSize="11.5" Foreground="{StaticResource TextSecondary}"/><TextBlock x:Name="LblLSInner" Text="6%" FontSize="11.5" HorizontalAlignment="Right"/></Grid>
+                                    <Slider x:Name="SldLSInner" Minimum="0" Maximum="0.45" Value="0.06" SmallChange="0.01" Margin="0,2,0,8" ValueChanged="StickConfig_Changed"/>
+                                    <Grid><TextBlock Text="Outer Deadzone" FontSize="11.5" Foreground="{StaticResource TextSecondary}"/><TextBlock x:Name="LblLSOuter" Text="98%" FontSize="11.5" HorizontalAlignment="Right"/></Grid>
+                                    <Slider x:Name="SldLSOuter" Minimum="0.55" Maximum="1.0" Value="0.98" SmallChange="0.01" Margin="0,2,0,8" ValueChanged="StickConfig_Changed"/>
+                                    <Grid><TextBlock Text="Anti-Deadzone" FontSize="11.5" Foreground="{StaticResource TextSecondary}"/><TextBlock x:Name="LblLSAnti" Text="0%" FontSize="11.5" HorizontalAlignment="Right"/></Grid>
+                                    <Slider x:Name="SldLSAnti" Minimum="0" Maximum="0.35" Value="0" SmallChange="0.01" Margin="0,2,0,8" ValueChanged="StickConfig_Changed"/>
+                                    <Grid><TextBlock Text="Sensitivity (Mouse/Scroll)" FontSize="11.5" Foreground="{StaticResource TextSecondary}"/><TextBlock x:Name="LblLSSens" Text="18" FontSize="11.5" HorizontalAlignment="Right"/></Grid>
+                                    <Slider x:Name="SldLSSens" Minimum="2" Maximum="60" Value="18" Margin="0,2,0,8" ValueChanged="StickConfig_Changed"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <CheckBox x:Name="ChkLSInvX" Content="Invert X" Margin="0,0,16,0" Checked="StickConfig_Changed" Unchecked="StickConfig_Changed"/>
+                                        <CheckBox x:Name="ChkLSInvY" Content="Invert Y" Checked="StickConfig_Changed" Unchecked="StickConfig_Changed"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- RS Controls -->
+                            <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="RIGHT STICK CONFIGURATION" FontSize="12" FontWeight="Bold" Foreground="{StaticResource BlueBrush}" Margin="0,0,0,10"/>
+                                    <TextBlock Text="Output Mode" FontSize="11.5" Foreground="{StaticResource TextSecondary}"/>
+                                    <ComboBox x:Name="CmbRSMode" Margin="0,3,0,10" SelectionChanged="StickConfig_Changed"/>
+                                    <TextBlock Text="Response Curve" FontSize="11.5" Foreground="{StaticResource TextSecondary}"/>
+                                    <ComboBox x:Name="CmbRSCurve" Margin="0,3,0,10" SelectionChanged="StickConfig_Changed"/>
+                                    <Grid><TextBlock Text="Inner Deadzone" FontSize="11.5" Foreground="{StaticResource TextSecondary}"/><TextBlock x:Name="LblRSInner" Text="6%" FontSize="11.5" HorizontalAlignment="Right"/></Grid>
+                                    <Slider x:Name="SldRSInner" Minimum="0" Maximum="0.45" Value="0.06" SmallChange="0.01" Margin="0,2,0,8" ValueChanged="StickConfig_Changed"/>
+                                    <Grid><TextBlock Text="Outer Deadzone" FontSize="11.5" Foreground="{StaticResource TextSecondary}"/><TextBlock x:Name="LblRSOuter" Text="98%" FontSize="11.5" HorizontalAlignment="Right"/></Grid>
+                                    <Slider x:Name="SldRSOuter" Minimum="0.55" Maximum="1.0" Value="0.98" SmallChange="0.01" Margin="0,2,0,8" ValueChanged="StickConfig_Changed"/>
+                                    <Grid><TextBlock Text="Anti-Deadzone" FontSize="11.5" Foreground="{StaticResource TextSecondary}"/><TextBlock x:Name="LblRSAnti" Text="0%" FontSize="11.5" HorizontalAlignment="Right"/></Grid>
+                                    <Slider x:Name="SldRSAnti" Minimum="0" Maximum="0.35" Value="0" SmallChange="0.01" Margin="0,2,0,8" ValueChanged="StickConfig_Changed"/>
+                                    <Grid><TextBlock Text="Sensitivity (Mouse/Scroll)" FontSize="11.5" Foreground="{StaticResource TextSecondary}"/><TextBlock x:Name="LblRSSens" Text="18" FontSize="11.5" HorizontalAlignment="Right"/></Grid>
+                                    <Slider x:Name="SldRSSens" Minimum="2" Maximum="60" Value="18" Margin="0,2,0,8" ValueChanged="StickConfig_Changed"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <CheckBox x:Name="ChkRSInvX" Content="Invert X" Margin="0,0,16,0" Checked="StickConfig_Changed" Unchecked="StickConfig_Changed"/>
+                                        <CheckBox x:Name="ChkRSInvY" Content="Invert Y" Checked="StickConfig_Changed" Unchecked="StickConfig_Changed"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- 4. MACRO STUDIO -->
+                <Grid x:Name="PageMacros" Visibility="Collapsed">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="260"/>
+                        <ColumnDefinition Width="14"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Text="SAVED MACROS" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,8"/>
+                            <ListBox Grid.Row="1" x:Name="LstMacros" DisplayMemberPath="Name" SelectionChanged="LstMacros_SelectionChanged"/>
+                            <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,10,0,0">
+                                <Button Style="{StaticResource PrimaryBtn}" Content="+ New" Width="90" Click="BtnMacroNew_Click"/>
+                                <Button Style="{StaticResource SecondaryBtn}" Content="Delete" Width="90" Margin="8,0,0,0" Click="BtnMacroDelete_Click"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0" Margin="0,0,0,10">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Name:" VerticalAlignment="Center" Foreground="{StaticResource TextSecondary}" Margin="0,0,8,0"/>
+                                    <TextBox x:Name="TxtMacroName" Width="260" TextChanged="TxtMacroName_TextChanged"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Button x:Name="BtnMacroRecord" Style="{StaticResource SecondaryBtn}" Content="● Record from Controller" Click="BtnMacroRecord_Click"/>
+                                    <Button Style="{StaticResource PrimaryBtn}" Content="▶ Test Run" Margin="8,0,0,0" Click="BtnMacroTest_Click"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
+                                <ComboBox x:Name="CmbMacroAddKey" Width="150" Margin="0,0,8,0"/>
+                                <ComboBox x:Name="CmbMacroAddAction" Width="110" Margin="0,0,8,0">
+                                    <ComboBoxItem Content="Key Down" Tag="Down" IsSelected="True"/>
+                                    <ComboBoxItem Content="Key Up" Tag="Up"/>
+                                </ComboBox>
+                                <TextBlock Text="Delay ms:" VerticalAlignment="Center" Foreground="{StaticResource TextSecondary}" Margin="0,0,6,0"/>
+                                <TextBox x:Name="TxtMacroAddDelay" Width="64" Text="50" Margin="0,0,8,0"/>
+                                <Button Style="{StaticResource SecondaryBtn}" Content="+ Add Step" Click="BtnMacroAddStep_Click"/>
+                                <Button Style="{StaticResource SecondaryBtn}" Content="Clear Steps" Margin="8,0,0,0" Click="BtnMacroClearSteps_Click"/>
+                            </StackPanel>
+
+                            <DataGrid Grid.Row="2" x:Name="GridMacroSteps">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Key / Action" Binding="{Binding DisplayName}" Width="160"/>
+                                    <DataGridTextColumn Header="Event" Binding="{Binding IsKeyDown}" Width="110"/>
+                                    <DataGridTextColumn Header="Delay After (ms)" Binding="{Binding DelayMs}" Width="*"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+
+                            <TextBlock Grid.Row="3" x:Name="TxtMacroStatus" Text="Ready. Assign any macro to a controller button in the Remapper tab." FontSize="11.5" Foreground="{StaticResource TextMuted}" Margin="0,8,0,0"/>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- 5. TELEMETRY & RUMBLE -->
+                <ScrollViewer x:Name="PageTelemetry" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <!-- Polling Waveform -->
+                        <Border Style="{StaticResource CardStyle}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,8">
+                                    <TextBlock Text="POLLING RATE (HZ) REAL-TIME WAVEFORM" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextSecondary}"/>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <TextBlock x:Name="TxtJitterSummary" Text="Min: — | Avg: — | Max: — ms" FontSize="11.5" Foreground="{StaticResource MintBrush}" FontFamily="Consolas" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                        <Button Style="{StaticResource SecondaryBtn}" Content="Reset Stats" Padding="10,4" Click="BtnResetJitter_Click"/>
+                                    </StackPanel>
+                                </Grid>
+                                <Canvas x:Name="CanvasHzChart" Height="160" Background="#0D121B"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Rumble Lab -->
+                        <Border Style="{StaticResource CardStyle}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="DUAL-MOTOR RUMBLE &amp; HAPTICS LAB" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,10"/>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="24"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <Grid><TextBlock Text="Left Motor (Low-Freq / Heavy)" FontSize="12"/><TextBlock x:Name="LblRumbleL" Text="0%" HorizontalAlignment="Right" Foreground="{StaticResource AccentBrush}" FontWeight="Bold"/></Grid>
+                                        <Slider x:Name="SldRumbleL" Minimum="0" Maximum="100" Value="0" Margin="0,4,0,0" ValueChanged="RumbleSlider_Changed"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <Grid><TextBlock Text="Right Motor (High-Freq / Crisp)" FontSize="12"/><TextBlock x:Name="LblRumbleR" Text="0%" HorizontalAlignment="Right" Foreground="{StaticResource BlueBrush}" FontWeight="Bold"/></Grid>
+                                        <Slider x:Name="SldRumbleR" Minimum="0" Maximum="100" Value="0" Margin="0,4,0,0" ValueChanged="RumbleSlider_Changed"/>
+                                    </StackPanel>
+                                </Grid>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Style="{StaticResource PrimaryBtn}" Content="💓 Heartbeat" Click="BtnRumbleHeartbeat_Click"/>
+                                    <Button Style="{StaticResource SecondaryBtn}" Content="💥 Impact Burst" Margin="8,0,0,0" Click="BtnRumbleImpact_Click"/>
+                                    <Button Style="{StaticResource SecondaryBtn}" Content="🏎 Engine Rev" Margin="8,0,0,0" Click="BtnRumbleEngine_Click"/>
+                                    <Button Style="{StaticResource SecondaryBtn}" Content="■ Stop Rumble" Margin="8,0,0,0" Click="BtnRumbleStop_Click"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Event Stream Log -->
+                        <Border Style="{StaticResource CardStyle}">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,8">
+                                    <TextBlock Text="LIVE INPUT EVENT STREAM" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextSecondary}"/>
+                                    <Button Style="{StaticResource SecondaryBtn}" Content="Clear Log" HorizontalAlignment="Right" Padding="10,4" Click="BtnClearEvents_Click"/>
+                                </Grid>
+                                <DataGrid x:Name="GridEvents" Height="220">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Time" Binding="{Binding TimeText}" Width="115"/>
+                                        <DataGridTextColumn Header="Source" Binding="{Binding Source}" Width="130"/>
+                                        <DataGridTextColumn Header="State" Binding="{Binding State}" Width="100"/>
+                                        <DataGridTextColumn Header="Detail" Binding="{Binding Detail}" Width="*"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- 6. HID & PACKET LAB -->
+                <Grid x:Name="PageHid" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="215"/>
+                        <RowDefinition Height="14"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Style="{StaticResource CardStyle}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0" Margin="0,0,0,8">
+                                <TextBlock Text="DETECTED 8BITDO (VID 0x2DC8) HID INTERFACES" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextSecondary}"/>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Button Style="{StaticResource SecondaryBtn}" Content="↻ Refresh Devices" Padding="10,4" Click="BtnRefreshHid_Click"/>
+                                    <Button x:Name="BtnHidListen" Style="{StaticResource PrimaryBtn}" Content="Start Passive Listener" Margin="8,0,0,0" Padding="12,4" Click="BtnHidListen_Click"/>
+                                </StackPanel>
+                            </Grid>
+                            <DataGrid Grid.Row="1" x:Name="GridHidDevices">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Role" Binding="{Binding Role}" Width="240"/>
+                                    <DataGridTextColumn Header="VID:PID" Binding="{Binding VidPid}" Width="95"/>
+                                    <DataGridTextColumn Header="UsagePage / Usage" Binding="{Binding HexUsage}" Width="140"/>
+                                    <DataGridTextColumn Header="Report Lengths" Binding="{Binding Lengths}" Width="155"/>
+                                    <DataGridTextColumn Header="Serial" Binding="{Binding SerialNumber}" Width="120"/>
+                                    <DataGridTextColumn Header="Ver" Binding="{Binding VersionFormatted}" Width="*"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Row="2" Style="{StaticResource CardStyle}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0" Margin="0,0,0,8">
+                                <TextBlock Text="RAW 64-BYTE VENDOR REPORT TX / RX CONSOLE" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextSecondary}"/>
+                                <Button Style="{StaticResource SecondaryBtn}" Content="Clear Console" HorizontalAlignment="Right" Padding="10,4" Click="BtnClearPackets_Click"/>
+                            </Grid>
+                            <Grid Grid.Row="1" Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="TxtRawHex" FontFamily="Consolas" Text="01 00 00 00" ToolTip="Space-separated hex bytes to send to the selected vendor HID interface"/>
+                                <Button Grid.Column="1" Style="{StaticResource PrimaryBtn}" Content="Send Raw Report" Margin="8,0,0,0" Click="BtnSendRawHid_Click"/>
+                            </Grid>
+                            <DataGrid Grid.Row="2" x:Name="GridPackets">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Time" Binding="{Binding TimeText}" Width="95"/>
+                                    <DataGridTextColumn Header="Dir" Binding="{Binding Direction}" Width="46"/>
+                                    <DataGridTextColumn Header="Len" Binding="{Binding Length}" Width="46"/>
+                                    <DataGridTextColumn Header="Hex Payload" Binding="{Binding HexData}" Width="*"/>
+                                    <DataGridTextColumn Header="ASCII" Binding="{Binding AsciiData}" Width="180"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- 7. PROFILES & SETTINGS -->
+                <Grid x:Name="PageProfiles" Visibility="Collapsed">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.1*"/>
+                        <ColumnDefinition Width="14"/>
+                        <ColumnDefinition Width="1*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Text="PROFILES" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,10"/>
+                            <ListBox Grid.Row="1" x:Name="LstProfiles" DisplayMemberPath="Name" SelectionChanged="LstProfiles_SelectionChanged"/>
+                            <WrapPanel Grid.Row="2" Margin="0,12,0,0">
+                                <Button Style="{StaticResource PrimaryBtn}" Content="+ New" Margin="0,0,8,8" Click="BtnProfileNew_Click"/>
+                                <Button Style="{StaticResource SecondaryBtn}" Content="Duplicate" Margin="0,0,8,8" Click="BtnProfileDup_Click"/>
+                                <Button Style="{StaticResource SecondaryBtn}" Content="Delete" Margin="0,0,8,8" Click="BtnProfileDelete_Click"/>
+                                <Button Style="{StaticResource SecondaryBtn}" Content="Import JSON" Margin="0,0,8,8" Click="BtnProfileImport_Click"/>
+                                <Button Style="{StaticResource SecondaryBtn}" Content="Export JSON" Margin="0,0,8,8" Click="BtnProfileExport_Click"/>
+                            </WrapPanel>
+                        </Grid>
+                    </Border>
+
+                    <StackPanel Grid.Column="2">
+                        <Border Style="{StaticResource CardStyle}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="SELECTED PROFILE PROPERTIES" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,10"/>
+                                <TextBlock Text="Profile Name" FontSize="11.5" Foreground="{StaticResource TextSecondary}"/>
+                                <TextBox x:Name="TxtProfileName" Margin="0,3,0,10" TextChanged="ProfileMeta_Changed"/>
+                                <TextBlock Text="Description" FontSize="11.5" Foreground="{StaticResource TextSecondary}"/>
+                                <TextBox x:Name="TxtProfileDesc" Margin="0,3,0,10" TextChanged="ProfileMeta_Changed"/>
+                                <TextBlock Text="Auto-Switch Process (e.g. eldenring.exe)" FontSize="11.5" Foreground="{StaticResource TextSecondary}"/>
+                                <TextBox x:Name="TxtProfileProcess" Margin="0,3,0,4" TextChanged="ProfileMeta_Changed"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardStyle}">
+                            <StackPanel>
+                                <TextBlock Text="GLOBAL ENGINE SETTINGS" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,10"/>
+                                <TextBlock Text="Target Polling Rate" FontSize="11.5" Foreground="{StaticResource TextSecondary}"/>
+                                <ComboBox x:Name="CmbPollingRate" Margin="0,3,0,12" SelectionChanged="CmbPollingRate_SelectionChanged">
+                                    <ComboBoxItem Content="125 Hz (8.0 ms)" Tag="125"/>
+                                    <ComboBoxItem Content="250 Hz (4.0 ms)" Tag="250"/>
+                                    <ComboBoxItem Content="500 Hz (2.0 ms)" Tag="500"/>
+                                    <ComboBoxItem Content="1000 Hz (1.0 ms)" Tag="1000"/>
+                                </ComboBox>
+                                <CheckBox x:Name="ChkAutoSwitch" Content="Enable Auto-Switch Profiles by Focused App" Margin="0,0,0,14" Checked="ChkAutoSwitch_Changed" Unchecked="ChkAutoSwitch_Changed"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Style="{StaticResource PrimaryBtn}" Content="Save All Changes" Click="BtnSaveAll_Click"/>
+                                    <Button Style="{StaticResource SecondaryBtn}" Content="Open Data Folder" Margin="8,0,0,0" Click="BtnOpenDataFolder_Click"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>Ultimate2CStudio</AssemblyName>
+    <RootNamespace>Ultimate2CStudio</RootNamespace>
+    <Product>Ultimate2C Studio</Product>
+    <Description>Comprehensive remapper, telemetry analyzer, macro studio, and HID inspector for the 8BitDo Ultimate 2C Wireless Controller.</Description>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+</Project>
