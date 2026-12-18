@@ -15,7 +15,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyDescriptionAttribute(("Comprehensive remapper, telemetry analyzer, macro studio, and HID inspector for t" +
     "he 8BitDo Ultimate 2C Wireless Controller."))]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b2ca7114d75a522cd73f7a6c1195144c39e1e3d2")]
 [assembly: System.Reflection.AssemblyProductAttribute("Ultimate2C Studio")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Ultimate2CStudio")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

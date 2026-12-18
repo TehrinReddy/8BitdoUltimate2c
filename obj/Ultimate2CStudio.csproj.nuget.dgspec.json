@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "c:\\Users\\Modern\\source\\repos\\8Bitdo\\Ultimate2CStudio\\Ultimate2CStudio.csproj": {}
+    "C:\\Users\\Modern\\source\\repos\\8Bitdo\\Ultimate2CStudio.csproj": {}
   },
   "projects": {
-    "c:\\Users\\Modern\\source\\repos\\8Bitdo\\Ultimate2CStudio\\Ultimate2CStudio.csproj": {
+    "C:\\Users\\Modern\\source\\repos\\8Bitdo\\Ultimate2CStudio.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "c:\\Users\\Modern\\source\\repos\\8Bitdo\\Ultimate2CStudio\\Ultimate2CStudio.csproj",
+        "projectUniqueName": "C:\\Users\\Modern\\source\\repos\\8Bitdo\\Ultimate2CStudio.csproj",
         "projectName": "Ultimate2CStudio",
-        "projectPath": "c:\\Users\\Modern\\source\\repos\\8Bitdo\\Ultimate2CStudio\\Ultimate2CStudio.csproj",
+        "projectPath": "C:\\Users\\Modern\\source\\repos\\8Bitdo\\Ultimate2CStudio.csproj",
         "packagesPath": "C:\\Users\\Modern\\.nuget\\packages\\",
-        "outputPath": "c:\\Users\\Modern\\source\\repos\\8Bitdo\\Ultimate2CStudio\\obj\\",
+        "outputPath": "C:\\Users\\Modern\\source\\repos\\8Bitdo\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\Modern\\AppData\\Roaming\\NuGet\\NuGet.Config"

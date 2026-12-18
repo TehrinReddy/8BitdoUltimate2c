@@ -23,6 +23,9 @@ public sealed class MappingEngine : IDisposable
     private readonly Dictionary<ControllerInput, long> _lastTurboTicks = new();
     private readonly Dictionary<ControllerInput, bool> _turboPhaseDown = new();
     private readonly HashSet<int> _heldWasdKeys = new();
+    private readonly HashSet<int> _heldMappedKeys = new();
+    private readonly HashSet<string> _heldMouseButtons = new();
+    private readonly Dictionary<string, CancellationTokenSource> _runningMacros = new();
     private double _mouseAccumX, _mouseAccumY, _scrollAccumY;
     private long _lastAutoSwitchCheck;
     private bool _panicKeyPrev;
@@ -207,19 +210,31 @@ public sealed class MappingEngine : IDisposable
                 {
                     if (down)
                     {
-                        foreach (int mod in action.Modifiers) InputInjectionService.KeyDown(mod);
+                        foreach (int mod in action.Modifiers)
+                        {
+                            _heldMappedKeys.Add(mod);
+                            InputInjectionService.KeyDown(mod);
+                        }
+                        _heldMappedKeys.Add(vk);
                         InputInjectionService.KeyDown(vk);
                     }
                     else
                     {
                         InputInjectionService.KeyUp(vk);
-                        foreach (int mod in action.Modifiers) InputInjectionService.KeyUp(mod);
+                        _heldMappedKeys.Remove(vk);
+                        foreach (int mod in action.Modifiers)
+                        {
+                            InputInjectionService.KeyUp(mod);
+                            _heldMappedKeys.Remove(mod);
+                        }
                     }
                 }
                 break;
 
             case ActionKind.MouseButton:
                 InputInjectionService.MouseButton(action.Value, down);
+                if (down) _heldMouseButtons.Add(action.Value);
+                else _heldMouseButtons.Remove(action.Value);
                 break;
 
             case ActionKind.MouseWheel:
@@ -231,7 +246,23 @@ public sealed class MappingEngine : IDisposable
                 if (down)
                 {
                     var macro = profile.Macros.FirstOrDefault(m => m.Id == action.Value);
-                    if (macro != null) RunMacroAsync(macro);
+                    if (macro != null)
+                    {
+                        if (_runningMacros.TryGetValue(macro.Id, out var existing))
+                        {
+                            existing.Cancel();
+                            existing.Dispose();
+                        }
+                        var cts = new CancellationTokenSource();
+                        _runningMacros[macro.Id] = cts;
+                        RunMacroAsync(macro, cts.Token);
+                    }
+                }
+                else if (_runningMacros.TryGetValue(action.Value, out var cts))
+                {
+                    cts.Cancel();
+                    cts.Dispose();
+                    _runningMacros.Remove(action.Value);
                 }
                 break;
         }
@@ -239,11 +270,21 @@ public sealed class MappingEngine : IDisposable
 
     public static void RunMacroAsync(MacroDefinition macro)
     {
-        var steps = macro.Steps.ToList();
-        Task.Run(async () =>
+        Task.Run(() => RunMacroStepsAsync(macro, CancellationToken.None));
+    }
+
+    private void RunMacroAsync(MacroDefinition macro, CancellationToken token)
+    {
+        Task.Run(() => RunMacroStepsAsync(macro, token));
+    }
+
+    private static async Task RunMacroStepsAsync(MacroDefinition macro, CancellationToken token)
+    {
+        do
         {
-            foreach (var step in steps)
+            foreach (var step in macro.Steps.ToList())
             {
+                if (token.IsCancellationRequested) return;
                 if (step.Kind == ActionKind.Key || step.Kind == ActionKind.MediaKey)
                 {
                     if (int.TryParse(step.Value, out int vk))
@@ -254,9 +295,12 @@ public sealed class MappingEngine : IDisposable
                     InputInjectionService.MouseButton(step.Value, step.IsKeyDown);
                 }
                 if (step.DelayMs > 0)
-                    await Task.Delay(step.DelayMs);
+                {
+                    try { await Task.Delay(step.DelayMs, token); }
+                    catch (TaskCanceledException) { return; }
+                }
             }
-        });
+        } while (macro.LoopWhileHeld && token.CanBeCanceled && !token.IsCancellationRequested);
     }
 
     private void CheckAutoSwitchProfile()
@@ -288,6 +332,28 @@ public sealed class MappingEngine : IDisposable
         foreach (int vk in _heldWasdKeys.ToList())
             InputInjectionService.KeyUp(vk);
         _heldWasdKeys.Clear();
+
+        foreach (int vk in _heldMappedKeys.ToList())
+            InputInjectionService.KeyUp(vk);
+        _heldMappedKeys.Clear();
+
+        foreach (string button in _heldMouseButtons.ToList())
+            InputInjectionService.MouseButton(button, false);
+        _heldMouseButtons.Clear();
+
+        foreach (var cts in _runningMacros.Values)
+        {
+            cts.Cancel();
+            cts.Dispose();
+        }
+        _runningMacros.Clear();
+
+        var profile = _store.GetActiveProfile();
+        foreach (var pair in _toggledActive.Where(p => p.Value).ToList())
+        {
+            if (profile.Mappings.TryGetValue(pair.Key, out var action))
+                FireAction(action, profile, false);
+        }
         _toggledActive.Clear();
         _turboPhaseDown.Clear();
     }

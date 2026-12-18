@@ -27,14 +27,14 @@ From the repository root:
 
 ```powershell
 dotnet restore
-dotnet build .\Ultimate2CStudio\Ultimate2CStudio.csproj
-dotnet run --project .\Ultimate2CStudio\Ultimate2CStudio.csproj
+dotnet build .\Ultimate2CStudio.csproj
+dotnet run --project .\Ultimate2CStudio.csproj
 ```
 
 To build a release executable:
 
 ```powershell
-dotnet publish .\Ultimate2CStudio\Ultimate2CStudio.csproj -c Release -r win-x64 --self-contained false
+dotnet publish .\Ultimate2CStudio.csproj -c Release -r win-x64 --self-contained false
 ```
 
 ## Usage
@@ -67,9 +67,9 @@ The HID and Packet Lab can send raw vendor reports. Use this section only with c
 ## Project Structure
 
 ```text
-Ultimate2CStudio/
-  Models/         Controller, profile, macro, snapshot, and HID data models
-  Services/       XInput, HID, mapping, input injection, profile, and telemetry services
-  App.xaml        WPF application resources
-  MainWindow.xaml WPF interface
+Models/          Controller, profile, macro, snapshot, and HID data models
+Services/        XInput, HID, mapping, input injection, profile, and telemetry services
+App.xaml         WPF application resources
+MainWindow.xaml  WPF interface
+Ultimate2CStudio.csproj  Project configuration
 ```

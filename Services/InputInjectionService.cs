@@ -138,8 +138,7 @@ public static class InputInjectionService
             "Left" => down ? MOUSEEVENTF_LEFTDOWN : MOUSEEVENTF_LEFTUP,
             "Right" => down ? MOUSEEVENTF_RIGHTDOWN : MOUSEEVENTF_RIGHTUP,
             "Middle" => down ? MOUSEEVENTF_MIDDLEDOWN : MOUSEEVENTF_MIDDLEUP,
-            "X1" => down ? MOUSEEVENTF_XDOWN : MOUSEEVENTF_XUP,
-            "X2" => down ? MOUSEEVENTF_XDOWN : MOUSEEVENTF_XUP,
+            "X1" or "X2" => down ? MOUSEEVENTF_XDOWN : MOUSEEVENTF_XUP,
             _ => 0
         };
         uint data = button switch { "X1" => 1, "X2" => 2, _ => 0 };

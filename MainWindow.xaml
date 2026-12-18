@@ -489,6 +489,7 @@
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="Name:" VerticalAlignment="Center" Foreground="{StaticResource TextSecondary}" Margin="0,0,8,0"/>
                                     <TextBox x:Name="TxtMacroName" Width="260" TextChanged="TxtMacroName_TextChanged"/>
+                                    <CheckBox x:Name="ChkMacroLoop" Content="Loop while held" Margin="12,0,0,0" VerticalAlignment="Center" Checked="ChkMacroLoop_Changed" Unchecked="ChkMacroLoop_Changed"/>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                                     <Button x:Name="BtnMacroRecord" Style="{StaticResource SecondaryBtn}" Content="● Record from Controller" Click="BtnMacroRecord_Click"/>

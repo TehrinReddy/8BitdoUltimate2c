@@ -93,6 +93,20 @@ public class StickConfig
     public double Sensitivity { get; set; } = 18.0; // px per tick for MouseCursor or speed factor
     public bool InvertX { get; set; }
     public bool InvertY { get; set; }
+
+    public StickConfig Clone() => new()
+    {
+        Mode = Mode,
+        InnerDeadzone = InnerDeadzone,
+        OuterDeadzone = OuterDeadzone,
+        AntiDeadzone = AntiDeadzone,
+        DeadzoneType = DeadzoneType,
+        Curve = Curve,
+        CurveExponent = CurveExponent,
+        Sensitivity = Sensitivity,
+        InvertX = InvertX,
+        InvertY = InvertY
+    };
 }
 
 public class TriggerConfig
@@ -101,6 +115,14 @@ public class TriggerConfig
     public double OuterDeadzone { get; set; } = 0.98;
     public double DigitalThreshold { get; set; } = 0.45;
     public double CurveExponent { get; set; } = 1.0;
+
+    public TriggerConfig Clone() => new()
+    {
+        InnerDeadzone = InnerDeadzone,
+        OuterDeadzone = OuterDeadzone,
+        DigitalThreshold = DigitalThreshold,
+        CurveExponent = CurveExponent
+    };
 }
 
 public class MacroStep

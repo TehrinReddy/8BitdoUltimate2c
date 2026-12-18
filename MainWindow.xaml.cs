@@ -65,6 +65,7 @@ public partial class MainWindow : Window
         InitializeComponent();
 
         _engine = new MappingEngine(_store);
+        _engine.Enabled = _store.Settings.MappingEnabled;
         _engine.EngineStatusChanged += msg => Dispatcher.Invoke(() =>
         {
             UpdateEngineButton();
@@ -781,6 +782,7 @@ public partial class MainWindow : Window
         {
             _suppressUiEvents = true;
             TxtMacroName.Text = _selectedMacro.Name;
+            ChkMacroLoop.IsChecked = _selectedMacro.LoopWhileHeld;
             foreach (var s in _selectedMacro.Steps) _macroSteps.Add(s);
             _suppressUiEvents = false;
         }
@@ -790,6 +792,13 @@ public partial class MainWindow : Window
     {
         if (_suppressUiEvents || _selectedMacro == null) return;
         _selectedMacro.Name = TxtMacroName.Text;
+    }
+
+    private void ChkMacroLoop_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_suppressUiEvents || _selectedMacro == null) return;
+        _selectedMacro.LoopWhileHeld = ChkMacroLoop.IsChecked == true;
+        _store.Save();
     }
 
     private void BtnMacroNew_Click(object sender, RoutedEventArgs e)
@@ -1010,12 +1019,30 @@ public partial class MainWindow : Window
         var cur = _store.GetActiveProfile();
         var copy = new Profile
         {
+            Id = Guid.NewGuid().ToString("N")[..8],
             Name = cur.Name + " Copy",
             Description = cur.Description,
-            LeftStick = cur.LeftStick,
-            RightStick = cur.RightStick,
+            AutoSwitchProcess = cur.AutoSwitchProcess,
+            LeftStick = cur.LeftStick.Clone(),
+            RightStick = cur.RightStick.Clone(),
+            LeftTrigger = cur.LeftTrigger.Clone(),
+            RightTrigger = cur.RightTrigger.Clone(),
             Mappings = cur.Mappings.ToDictionary(k => k.Key, v => v.Value.Clone()),
-            Macros = cur.Macros.ToList()
+            Macros = cur.Macros.Select(m => new MacroDefinition
+            {
+                Id = Guid.NewGuid().ToString("N")[..8],
+                Name = m.Name,
+                LoopWhileHeld = m.LoopWhileHeld,
+                Steps = m.Steps.Select(s => new MacroStep
+                {
+                    Kind = s.Kind,
+                    Value = s.Value,
+                    DisplayName = s.DisplayName,
+                    IsKeyDown = s.IsKeyDown,
+                    DelayMs = s.DelayMs
+                }).ToList()
+            }).ToList(),
+            RumbleScale = cur.RumbleScale
         };
         _store.Profiles.Add(copy);
         _store.Settings.ActiveProfileId = copy.Id;
